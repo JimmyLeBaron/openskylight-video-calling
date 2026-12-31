@@ -1,0 +1,106 @@
+/* Self-contained utility styles for Video Calling extension (guards against host Tailwind purge). */
+@keyframes vc-pulse-ring {
+  0% { transform: scale(1); opacity: 0.7; }
+  70% { transform: scale(1.18); opacity: 0; }
+  100% { transform: scale(1.18); opacity: 0; }
+}
+
+.vc-pulse-ring {
+  animation: vc-pulse-ring 1.6s ease-out infinite;
+}
+
+@layer utilities {
+  .vc-launcher-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .vc-overlay-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background-color: var(--color-scrim, rgba(10, 9, 8, 0.72));
+    backdrop-filter: blur(8px);
+  }
+
+  .vc-modal-card {
+    width: 100%;
+    max-width: 32rem;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 1.75rem;
+    background-color: var(--color-card, #ffffff);
+    color: var(--color-ink, #2d2924);
+    border: 1px solid var(--color-line, #e2dacb);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    padding: 2rem;
+  }
+
+  .vc-btn-answer {
+    background-color: #16a34a;
+    color: #ffffff;
+  }
+  .vc-btn-answer:hover {
+    background-color: #15803d;
+  }
+
+  .vc-btn-decline {
+    background-color: #dc2626;
+    color: #ffffff;
+  }
+  .vc-btn-decline:hover {
+    background-color: #b91c1c;
+  }
+
+  .vc-badge-ready {
+    background-color: rgb(34 197 94 / 0.16);
+    color: #15803d;
+  }
+  .dark .vc-badge-ready {
+    color: #86efac;
+  }
+
+  .vc-badge-warn {
+    background-color: rgb(245 158 11 / 0.18);
+    color: #b45309;
+  }
+  .dark .vc-badge-warn {
+    color: #fcd34d;
+  }
+
+  .vc-badge-muted {
+    background-color: color-mix(in srgb, var(--color-paper-deep, #ece6da) 90%, transparent);
+    color: var(--color-ink-soft, #5c5449);
+  }
+
+  .vc-surface-soft {
+    background-color: color-mix(in srgb, var(--color-paper-deep, #ece6da) 55%, transparent);
+  }
+
+  .vc-shadow-sm {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+
+  .vc-h-20 { height: 5rem; }
+  .vc-w-20 { width: 5rem; }
+  .vc-h-24 { height: 6rem; }
+  .vc-w-24 { width: 6rem; }
+  .vc-h-28 { height: 7rem; }
+  .vc-w-28 { width: 7rem; }
+  .vc-h-14 { height: 3.5rem; }
+  .vc-w-14 { width: 3.5rem; }
+  .vc-h-7 { height: 1.75rem; }
+  .vc-w-7 { width: 1.75rem; }
+  .vc-h-6 { height: 1.5rem; }
+  .vc-w-6 { width: 1.5rem; }
+  .vc-h-5 { height: 1.25rem; }
+  .vc-w-5 { width: 1.25rem; }
+  .vc-min-h-16 { min-height: 4rem; }
+  .vc-overflow-y-auto { overflow-y: auto; }
+  .vc-object-cover { object-fit: cover; }
+}
