@@ -32,7 +32,7 @@ export function CallsView() {
         <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-3xl border border-line vc-surface-soft p-10 text-center">
           <p className="font-display text-2xl font-semibold text-ink">No calling services enabled</p>
           <p className="max-w-md text-sm font-semibold text-ink-soft">
-            Turn on FaceTime, Google Meet, or Facebook Messenger in Settings → Extensions → Video Calling.
+            Turn on Google Meet or Facebook Messenger in Settings → Extensions → Video Calling.
           </p>
         </div>
       ) : (

@@ -27,7 +27,6 @@ export function MessageCircleIcon({ size = 18 }: { size?: number }) {
 }
 
 export function ProviderGlyph({ provider, size = 14 }: { provider: CallProvider; size?: number }) {
-  if (provider === 'facetime') return <VideoCameraIcon size={size} />
   if (provider === 'meet') {
     return (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">

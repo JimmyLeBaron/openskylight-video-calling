@@ -1,8 +1,8 @@
 {
   "id": "video-calling",
   "name": "Video Calling",
-  "version": "1.3.0",
-  "description": "Quick-launch FaceTime (OpenBubbles), Google Meet, and Facebook Messenger with incoming call notifications.",
+  "version": "1.4.0",
+  "description": "Quick-launch Google Meet and Facebook Messenger with incoming call notifications.",
   "author": "OpenSkyLight Community",
   "repo": "JimmyLeBaron/openskylight-video-calling",
   "hasSettings": true,
@@ -16,7 +16,7 @@
     {
       "id": "speed-dial",
       "label": "Video Calling",
-      "description": "Quick-launch FaceTime, Google Meet, or Facebook Messenger",
+      "description": "Quick-launch Google Meet or Facebook Messenger",
       "minW": 2,
       "minH": 2,
       "defaultW": 4,

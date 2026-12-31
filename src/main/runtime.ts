@@ -87,15 +87,6 @@ async function isProcessRunning(pattern: string): Promise<boolean> {
   }
 }
 
-async function commandExists(cmd: string): Promise<boolean> {
-  try {
-    await execFileAsync('which', [cmd], { timeout: 2000 })
-    return true
-  } catch {
-    return false
-  }
-}
-
 function getChromiumBinary(): string | null {
   for (const candidate of ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome']) {
     if (existsSync(candidate)) return candidate
@@ -121,23 +112,12 @@ export async function launchCallingService(provider: CallProvider): Promise<{ la
     return { launched: false, target: spec.kind }
   }
 
-  if (spec.kind === 'openbubbles') {
-    const running = await isProcessRunning('app\\.openbubbles\\.OpenBubbles|openbubbles')
-    if (!running) {
-      spawnDetached('flatpak', ['run', 'app.openbubbles.OpenBubbles'])
-      await new Promise((r) => setTimeout(r, 400))
-    }
-    raiseExternalWindow('openbubbles')
-    return { launched: true, target: 'openbubbles' }
-  }
-
   const bin = getChromiumBinary()
   if (!bin) {
     throw new Error('Chromium browser is not installed')
   }
 
-  const webProvider = provider as 'meet' | 'messenger'
-  const pwa = detectInstalledChromiumPwa(webProvider)
+  const pwa = detectInstalledChromiumPwa(provider)
   if (pwa) {
     const pwaRunning = await isProcessRunning(`--app-id=${pwa.appId}`)
     if (!pwaRunning) {
@@ -148,11 +128,10 @@ export async function launchCallingService(provider: CallProvider): Promise<{ la
     return { launched: true, target: pwa.appId }
   }
 
-  const url = spec.url ?? (webProvider === 'meet' ? 'https://meet.google.com/calling' : 'https://www.messenger.com/')
-  spawnDetached(bin, [`--profile-directory=Default`, `--app=${url}`])
+  spawnDetached(bin, [`--profile-directory=Default`, `--app=${spec.url}`])
   await new Promise((r) => setTimeout(r, 350))
-  raiseExternalWindow(webProvider === 'meet' ? 'meet' : 'messenger')
-  return { launched: true, target: url }
+  raiseExternalWindow(provider)
+  return { launched: true, target: spec.url }
 }
 
 export async function launchServiceSetup(provider: CallProvider): Promise<{ launched: boolean; target: string }> {
@@ -167,14 +146,6 @@ export async function probeServiceReadiness(): Promise<{
     return {
       cameraAvailable: false,
       services: [
-        {
-          provider: 'facetime',
-          label: PROVIDER_META.facetime.label,
-          installed: false,
-          configured: false,
-          running: false,
-          detail: 'Linux kiosk runtime required'
-        },
         {
           provider: 'meet',
           label: PROVIDER_META.meet.label,
@@ -198,20 +169,6 @@ export async function probeServiceReadiness(): Promise<{
   const cameraAvailable = existsSync('/dev/video0')
   const home = homedir()
 
-  // OpenBubbles check
-  let obInstalled = false
-  if (await commandExists('flatpak')) {
-    try {
-      await execFileAsync('flatpak', ['info', 'app.openbubbles.OpenBubbles'], { timeout: 3000 })
-      obInstalled = true
-    } catch {
-      obInstalled = false
-    }
-  }
-  const obRunning = obInstalled ? await isProcessRunning('app\\.openbubbles\\.OpenBubbles') : false
-  const obDataRoot = join(home, '.var', 'app', 'app.openbubbles.OpenBubbles', 'data')
-  const obConfigured = existsSync(obDataRoot)
-
   // Chromium & installed PWAs
   const chromeBin = getChromiumBinary()
   const chromeInstalled = chromeBin !== null
@@ -229,20 +186,6 @@ export async function probeServiceReadiness(): Promise<{
   return {
     cameraAvailable,
     services: [
-      {
-        provider: 'facetime',
-        label: PROVIDER_META.facetime.label,
-        installed: obInstalled,
-        configured: obConfigured,
-        running: obRunning,
-        detail: !obInstalled
-          ? 'Flatpak not installed'
-          : obRunning
-            ? 'Running & ready'
-            : obConfigured
-              ? 'Setup found · starts on call'
-              : 'Needs Apple Account sign-in'
-      },
       {
         provider: 'meet',
         label: PROVIDER_META.meet.label,

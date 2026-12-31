@@ -118,17 +118,11 @@ function makeCtx(opts = {}) {
 }
 
 describe('video-calling pure helpers', () => {
-  it('builds OpenBubbles and PWA launch targets accurately', async () => {
+  it('builds PWA launch targets accurately', async () => {
     const { calling } = await loadPureModules()
-    assert.equal(calling.providerSupportsAudio('facetime'), true)
     assert.equal(calling.providerSupportsAudio('messenger'), true)
     assert.equal(calling.providerSupportsAudio('meet'), false)
-
-    assert.deepEqual(calling.buildLaunchTarget('facetime', 'audio'), {
-      kind: 'openbubbles',
-      provider: 'facetime',
-      mode: 'audio'
-    })
+    assert.equal(calling.isCallProvider('facetime'), false)
 
     assert.deepEqual(calling.buildLaunchTarget('meet'), {
       kind: 'pwa',
@@ -174,14 +168,7 @@ describe('video-calling pure helpers', () => {
 
   it('parses incoming call notifications and ignores regular chat messages', async () => {
     const { calling, runtime } = await loadPureModules()
-    const allEnabled = { facetime: true, meet: true, messenger: true }
-
-    const ft = calling.parseIncomingNotification(
-      { appName: 'OpenBubbles', summary: 'Grandma', body: 'Incoming FaceTime Video call' },
-      allEnabled
-    )
-    assert.equal(ft?.provider, 'facetime')
-    assert.equal(ft?.callerName, 'Grandma')
+    const allEnabled = { meet: true, messenger: true }
 
     const msgChat = calling.parseIncomingNotification(
       { appName: 'Chromium', summary: 'Messenger', body: 'Hey, are you free for dinner?' },
@@ -196,22 +183,28 @@ describe('video-calling pure helpers', () => {
     assert.equal(meetCall?.provider, 'meet')
     assert.equal(meetCall?.callerName, 'Uncle Bob')
 
+    const msgCall = calling.parseIncomingNotification(
+      { appName: 'Chromium', summary: 'Messenger', body: 'Incoming video call from Grandma' },
+      allEnabled
+    )
+    assert.equal(msgCall?.provider, 'messenger')
+
     const events = []
     const parser = runtime.createDbusNotifyParser((e) => events.push(e))
     parser.feed(
       [
         'method call time=1.0 sender=:1.5 -> destination=:1.2 interface=org.freedesktop.Notifications; member=Notify',
-        '   string "OpenBubbles"',
+        '   string "Chromium"',
         '   uint32 0',
         '   string ""',
-        '   string "Grandma"',
-        '   string "Incoming FaceTime Video call"',
+        '   string "Google Meet"',
+        '   string "Grandma is calling you"',
         'method return time=1.1 sender=:1.2'
       ].join('\n')
     )
     parser.end()
     assert.equal(events.length, 1)
-    assert.equal(events[0].appName, 'OpenBubbles')
+    assert.equal(events[0].appName, 'Chromium')
   })
 })
 
@@ -230,7 +223,7 @@ describe('video-calling extension main bundle', () => {
       )
       assert.equal(updated.incomingCallsEnabled, false)
       assert.equal(updated.enabledServices.meet, false)
-      assert.equal(updated.enabledServices.facetime, true)
+      assert.equal(updated.enabledServices.messenger, true)
 
       env.setUnlocked(true)
       const kioskUpdated = await env.invoke('settings:update', { enabledServices: { meet: true } }, 'kiosk')
@@ -250,7 +243,7 @@ describe('video-calling extension main bundle', () => {
       )
       const status = await env.invoke('services:getStatus', undefined, 'kiosk')
       assert.equal(status.enabledServices.messenger, false)
-      assert.equal(status.services.length, 3)
+      assert.equal(status.services.length, 2)
     } finally {
       env.cleanup()
     }
@@ -260,16 +253,16 @@ describe('video-calling extension main bundle', () => {
     const env = makeCtx({ sleeping: false })
     try {
       await env.invoke('settings:update', { incomingCallsEnabled: false }, 'companion')
-      await env.invoke('incoming:simulate', { provider: 'facetime', callerName: 'Grandma' }, 'kiosk')
+      await env.invoke('incoming:simulate', { provider: 'meet', callerName: 'Grandma' }, 'kiosk')
       assert.equal(env.getWakeCount(), 1)
-      assert.equal((await env.invoke('incoming:getActive', undefined, 'kiosk')).provider, 'facetime')
+      assert.equal((await env.invoke('incoming:getActive', undefined, 'kiosk')).provider, 'meet')
 
       await env.invoke('incoming:dismiss', undefined, 'kiosk')
       assert.equal(await env.invoke('incoming:getActive', undefined, 'kiosk'), null)
 
       env.setSleeping(true)
       const wakesBefore = env.getWakeCount()
-      await env.invoke('incoming:simulate', { provider: 'meet', callerName: 'Uncle Bob' }, 'kiosk')
+      await env.invoke('incoming:simulate', { provider: 'messenger', callerName: 'Uncle Bob' }, 'kiosk')
       assert.equal(await env.invoke('incoming:getActive', undefined, 'kiosk'), null)
       assert.equal(env.getWakeCount(), wakesBefore)
     } finally {

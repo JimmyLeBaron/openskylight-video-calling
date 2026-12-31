@@ -1,4 +1,4 @@
-export type CallProvider = 'facetime' | 'meet' | 'messenger'
+export type CallProvider = 'meet' | 'messenger'
 export type CallMode = 'video' | 'audio'
 
 export interface VideoCallingSettings {
@@ -33,19 +33,12 @@ export interface VideoCallingStatusDto {
   services: ServiceReadinessDto[]
 }
 
-export const CALL_PROVIDERS: readonly CallProvider[] = ['facetime', 'meet', 'messenger']
+export const CALL_PROVIDERS: readonly CallProvider[] = ['meet', 'messenger']
 
 export const PROVIDER_META: Record<
   CallProvider,
   { label: string; shortLabel: string; subtitle: string; color: string; supportsAudio: boolean }
 > = {
-  facetime: {
-    label: 'FaceTime',
-    shortLabel: 'FaceTime',
-    subtitle: 'OpenBubbles app',
-    color: '#22C55E',
-    supportsAudio: true
-  },
   meet: {
     label: 'Google Meet',
     shortLabel: 'Meet',
@@ -65,7 +58,6 @@ export const PROVIDER_META: Record<
 export const DEFAULT_VIDEO_CALLING_SETTINGS: VideoCallingSettings = {
   incomingCallsEnabled: true,
   enabledServices: {
-    facetime: true,
     meet: true,
     messenger: true
   }

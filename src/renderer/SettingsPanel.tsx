@@ -99,7 +99,7 @@ export function SettingsPanel() {
                     onClick={() => openSetup.mutate({ provider: svc.provider })}
                     className="pressable rounded-full border border-line bg-paper px-4 py-1.5 text-xs font-extrabold text-ink"
                   >
-                    {svc.provider === 'facetime' ? 'Sign in / Open setup' : 'Sign in / Open app'}
+                    Sign in / Open app
                   </button>
                 </div>
               )}

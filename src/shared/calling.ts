@@ -9,7 +9,7 @@ import {
 } from './types'
 
 export function isCallProvider(value: unknown): value is CallProvider {
-  return value === 'facetime' || value === 'meet' || value === 'messenger'
+  return value === 'meet' || value === 'messenger'
 }
 
 export function providerSupportsAudio(provider: CallProvider): boolean {
@@ -28,7 +28,6 @@ export function normalizeSettings(raw: unknown): VideoCallingSettings {
         ? src.incomingCallsEnabled
         : DEFAULT_VIDEO_CALLING_SETTINGS.incomingCallsEnabled,
     enabledServices: {
-      facetime: typeof enabledRaw.facetime === 'boolean' ? enabledRaw.facetime : true,
       meet: typeof enabledRaw.meet === 'boolean' ? enabledRaw.meet : true,
       messenger: typeof enabledRaw.messenger === 'boolean' ? enabledRaw.messenger : true
     }
@@ -36,16 +35,13 @@ export function normalizeSettings(raw: unknown): VideoCallingSettings {
 }
 
 export interface LaunchTarget {
-  kind: 'openbubbles' | 'pwa'
+  kind: 'pwa'
   provider: CallProvider
-  url?: string
+  url: string
   mode: CallMode
 }
 
 export function buildLaunchTarget(provider: CallProvider, mode: CallMode = 'video'): LaunchTarget {
-  if (provider === 'facetime') {
-    return { kind: 'openbubbles', provider, mode }
-  }
   if (provider === 'meet') {
     return { kind: 'pwa', provider, url: 'https://meet.google.com/calling', mode: 'video' }
   }
@@ -76,21 +72,21 @@ export interface DesktopNotificationEvent {
 }
 
 const CALL_KEYWORDS_RE =
-  /\b(incoming\s+(video\s+|audio\s+|facetime\s+)?call|is\s+calling|calling\s+you|video\s+call|audio\s+call|facetime\s+(video|audio)|ringing)\b/i
+  /\b(incoming\s+(video\s+|audio\s+)?call|is\s+calling|calling\s+you|video\s+call|audio\s+call|ringing)\b/i
 
 function extractCallerName(summary: string, body: string): string {
   const cleanSummary = summary.trim()
   const cleanBody = body.trim()
   const fromSummary = cleanSummary
     .replace(/\s+is\s+calling.*$/i, '')
-    .replace(/^incoming\s+(video\s+|audio\s+|facetime\s+)?call\s*(from\s+)?/i, '')
+    .replace(/^incoming\s+(video\s+|audio\s+)?call\s*(from\s+)?/i, '')
     .trim()
-  if (fromSummary && !/^google meet$|^messenger$|^facebook messenger$|^facetime$|^openbubbles$/i.test(fromSummary)) {
+  if (fromSummary && !/^google meet$|^messenger$|^facebook messenger$/i.test(fromSummary)) {
     return fromSummary.slice(0, 80)
   }
   const fromBody = cleanBody
     .replace(/\s+is\s+calling.*$/i, '')
-    .replace(/^incoming\s+(video\s+|audio\s+|facetime\s+)?call\s*(from\s+)?/i, '')
+    .replace(/^incoming\s+(video\s+|audio\s+)?call\s*(from\s+)?/i, '')
     .trim()
   return (fromBody || cleanSummary || 'Incoming call').slice(0, 80)
 }
@@ -116,9 +112,7 @@ export function parseIncomingNotification(
     appLow.includes('openskylight') ||
     appLow.includes('electron')
 
-  if (appLow.includes('openbubbles') || appLow.includes('bluebubbles') || sumLow.includes('facetime')) {
-    provider = 'facetime'
-  } else if (
+  if (
     (isWebApp || appLow.includes('meet')) &&
     (sumLow.includes('meet') || bodyLow.includes('meet.google.com') || bodyLow.includes('google meet'))
   ) {

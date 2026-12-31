@@ -133,7 +133,7 @@ export function activate(ctx: ExtensionMainContext): () => void {
 
   ctx.ipc.handle('incoming:simulate', (payload) => {
     const { provider, callerName } = (payload ?? {}) as { provider?: CallProvider; callerName?: string }
-    const chosen: CallProvider = provider && PROVIDER_META[provider] ? provider : 'facetime'
+    const chosen: CallProvider = provider && PROVIDER_META[provider] ? provider : 'meet'
     const name = callerName?.trim() || 'Grandma'
     presentIncoming({
       id: `sim-${Date.now()}`,

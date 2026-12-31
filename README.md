@@ -2,7 +2,6 @@
 
 Self-contained OpenSkyLight extension providing a clean launcher and incoming call overlay for:
 
-- **FaceTime** via [OpenBubbles](https://openbubbles.app/) (`app.openbubbles.OpenBubbles` Flatpak)
 - **Google Meet** via Chromium / installed Chrome web app
 - **Facebook Messenger** via Chromium / installed Chrome web app
 
@@ -22,7 +21,6 @@ Then open **Home → Edit → Add tile → Video Calling** to place the quick-la
 
 ## Linux Kiosk Prerequisites
 
-- **FaceTime:** Install the OpenBubbles Flatpak (`app.openbubbles.OpenBubbles`) and complete sign-in.
 - **Google Meet / Messenger:** Install Chromium (`/usr/bin/chromium`) and sign in. Optionally install Google Meet or Messenger as Chromium web apps (PWAs) so they launch in their dedicated app windows; otherwise they open in Chromium app mode automatically.
 
 ## Development

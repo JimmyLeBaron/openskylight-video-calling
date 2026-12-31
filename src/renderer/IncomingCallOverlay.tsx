@@ -1,5 +1,5 @@
 import { PROVIDER_META, type IncomingCallDto } from '../shared/types'
-import { ContactAvatar, PhoneIcon, VideoCameraIcon } from './components'
+import { ContactAvatar, VideoCameraIcon } from './components'
 import { EXT_ID, getSdk } from './sdk'
 
 export function IncomingCallOverlay() {
@@ -69,7 +69,7 @@ export function IncomingCallOverlay() {
             onClick={() => answer.mutate(undefined)}
             className="pressable vc-btn-answer flex vc-min-h-16 items-center justify-center gap-2 rounded-2xl px-6 text-xl font-extrabold shadow-card"
           >
-            {incoming.provider === 'facetime' ? <PhoneIcon size={22} /> : <VideoCameraIcon size={22} />}
+            <VideoCameraIcon size={22} />
             Answer
           </button>
         </div>
